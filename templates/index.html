@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { margin-bottom: 24px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: 1px solid #999; border-radius: 4px; background: #fff; }
+    button:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h1>Rock Paper Scissors</h1>
+  <button id="new-game">New game</button>
+
+  <script>
+    document.getElementById("new-game").addEventListener("click", async () => {
+      const res = await fetch("/api/games", { method: "POST" });
+      const game = await res.json();
+      window.location.href = "/games/" + game.id;
+    });
+  </script>
+</body>
+</html>
