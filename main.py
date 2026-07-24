@@ -1,9 +1,10 @@
 from flask import Flask
+from flask_cors import CORS
 
-from app.routes import api, pages
+from app.routes import api
 
 app = Flask(__name__)
-app.register_blueprint(pages)
+CORS(api)
 app.register_blueprint(api)
 
 if __name__ == "__main__":

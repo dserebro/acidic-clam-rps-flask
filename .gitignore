@@ -5,3 +5,4 @@ __pycache__/
 *.pyo
 venv/
 var/data/games.json
+.pytest_cache/

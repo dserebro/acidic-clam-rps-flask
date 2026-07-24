@@ -1,27 +1,17 @@
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, request
 
 from . import service
 
-pages = Blueprint("pages", __name__)
 api = Blueprint("api", __name__, url_prefix="/api")
 
 
-# ---------- Pages ----------
-
-@pages.route("/")
-def index():
-    return render_template("index.html")
-
-
-@pages.route("/games/<game_id>")
-def game_page(game_id):
+@api.get("/games/<game_id>")
+def get_game(game_id):
     game = service.get_game(game_id)
     if game is None:
-        return "Game not found", 404
-    return render_template("game.html", game=game)
+        return jsonify({"error": "Game not found"}), 404
+    return jsonify(game.to_dict())
 
-
-# ---------- API ----------
 
 @api.post("/games")
 def create_game():
