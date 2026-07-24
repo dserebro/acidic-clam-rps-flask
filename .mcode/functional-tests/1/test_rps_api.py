@@ -20,9 +20,14 @@ def health_check():
     assert resp.status_code == 201, f"Health check failed: {resp.status_code}"
 
 
+def _post_create_game():
+    """Helper: POST /api/games and return the raw response."""
+    return requests.post(f"{BASE_URL}/api/games", timeout=10)
+
+
 def create_game():
     """Helper: create a new game and return the JSON body."""
-    resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
+    resp = _post_create_game()
     assert resp.status_code == 201
     return resp.json()
 
@@ -44,51 +49,45 @@ class TestCreateGame:
     """POST /api/games — happy path and initial state validation."""
 
     def test_create_game_returns_201(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
+        resp = _post_create_game()
         assert resp.status_code == 201
 
     def test_create_game_returns_json(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert isinstance(body, dict)
 
     def test_create_game_has_id(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert "id" in body
         assert isinstance(body["id"], str)
         assert len(body["id"]) > 0
 
     def test_create_game_initial_status_is_waiting(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert body["status"] == "waiting"
 
     def test_create_game_moves_are_null(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert body["player1_move"] is None
         assert body["player2_move"] is None
 
     def test_create_game_winner_is_null(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert body["winner"] is None
 
     def test_create_game_has_created_at(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
-        body = resp.json()
+        body = create_game()
         assert "created_at" in body
         assert isinstance(body["created_at"], str)
         assert len(body["created_at"]) > 0
 
     def test_create_game_cors_header_present(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
+        resp = _post_create_game()
         # CORS header must be present (Flask-CORS is initialized on api Blueprint)
         assert "Access-Control-Allow-Origin" in resp.headers
 
     def test_create_game_content_type_json(self):
-        resp = requests.post(f"{BASE_URL}/api/games", timeout=10)
+        resp = _post_create_game()
         assert "application/json" in resp.headers.get("Content-Type", "")
 
 
